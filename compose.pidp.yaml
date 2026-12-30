@@ -1,0 +1,20 @@
+# Lets a real PiDP-10 or PiDP-11 take the place of a simulated host.
+# Enable in .env: COMPOSE_FILE=compose.yaml:compose.pidp.yaml
+services:
+  arpanet:
+    environment:
+      ZOO_SSH: 1
+      # What the real machine sends to: this server, not the container.
+      ARPA_IMP_ADDRESS: ${BIND_IP:?set BIND_IP to the LAN address of the server}
+    ports:
+      - "${BIND_IP}:${SSH_PORT:-2022}:2022"   # key-only, see keys/README.md
+      # The IMPs' ends of the host links: 20000 + 100 * host + IMP
+      - "${BIND_IP}:20206:20206/udp"   # MIT-AI
+      - "${BIND_IP}:20011:20011/udp"   # SU-AI
+      - "${BIND_IP}:20349:20349/udp"   # BBN-TENEX
+      - "${BIND_IP}:20102:20102/udp"   # SRI-AI
+      - "${BIND_IP}:20304:20304/udp"   # UTAH-20
+      - "${BIND_IP}:20012:20012/udp"   # ILLINOIS
+      - "${BIND_IP}:20149:20149/udp"   # ELF
+    volumes:
+      - ./keys:/keys:ro

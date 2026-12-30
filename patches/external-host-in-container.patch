@@ -1,0 +1,32 @@
+diff --git a/lib/arpaexternal.py b/lib/arpaexternal.py
+index 10333a3..7b57b13 100644
+--- a/lib/arpaexternal.py
++++ b/lib/arpaexternal.py
+@@ -39,7 +39,9 @@ SAVED = 'before_external'       # an entry that was there before: the values it
+ 
+ 
+ def local_path():
+-    return os.path.join(Z.REPO, 'network.local.json')
++    # through a symlink (a container keeps the file on a volume): the rename must
++    # replace the file it names, not the link
++    return os.path.realpath(os.path.join(Z.REPO, 'network.local.json'))
+ 
+ 
+ def read_local():
+diff --git a/lib/arpazoo.py b/lib/arpazoo.py
+index 718a124..bd76002 100644
+--- a/lib/arpazoo.py
++++ b/lib/arpazoo.py
+@@ -2252,6 +2252,12 @@ def imp_address(net, h, probe=True):
+     la = h.link_address
+     if la and la.startswith('127.'):
+         return '127.0.0.1', 'loopback: the "real machine" is this one'
++    env = os.environ.get('ARPA_IMP_ADDRESS')
++    if env and m is net.here:
++        # behind NAT (a container) the route gives an address nobody outside can reach
++        if not ipv4_literal(env):
++            die('ARPA_IMP_ADDRESS=%s is not an IPv4 literal' % env)
++        return env, 'ARPA_IMP_ADDRESS'
+     if m is net.here:
+         src = route_source(la) if la else None
+         if src:

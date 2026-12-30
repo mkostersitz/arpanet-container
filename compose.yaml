@@ -1,0 +1,30 @@
+services:
+  arpanet:
+    build: .
+    image: arpanet-zoo:local
+    container_name: arpanet
+    hostname: arpanet
+    init: true
+    restart: unless-stopped
+    # ITS can need minutes to shut down cleanly; killing it can damage its disks.
+    stop_grace_period: 15m
+    environment:
+      TZ: ${TZ:-UTC}
+      ZOO_AUTOSTART: ${ZOO_AUTOSTART:-1}
+    ports:
+      # The control room has NO password. Keep it on a trusted network.
+      - "${BIND_IP:-127.0.0.1}:${WEB_PORT:-18000}:18000"
+      # Terminal lines for telnet or a VT52 emulator (also without passwords):
+      # - "${BIND_IP:-127.0.0.1}:12206:12206"   # MIT-AI
+      # - "${BIND_IP:-127.0.0.1}:12106:12106"   # MIT-DMS
+      # - "${BIND_IP:-127.0.0.1}:12306:12306"   # MIT-ML
+      # - "${BIND_IP:-127.0.0.1}:12349:12349"   # BBN-TENEX
+      # - "${BIND_IP:-127.0.0.1}:12102:12102"   # SRI-AI
+      # - "${BIND_IP:-127.0.0.1}:12304:12304"   # UTAH-20
+    volumes:
+      - data:/data
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  data:
