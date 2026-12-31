@@ -74,3 +74,10 @@ profile. Another profile may use other ports: see `arpa list`.
 ## Not covered
 
 Joining somebody else's zoo, or splitting one zoo over several machines.
+
+## Licence
+
+The files in this repository are under the [MIT licence](LICENSE). It does not
+cover the Arpanet Zoo, the simulators or the historic systems and disk images,
+which the build and the first start download from their own sources, nor the
+lines of zoo code quoted in `patches/`.
